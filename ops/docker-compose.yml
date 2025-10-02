@@ -2,30 +2,32 @@ version: "3.9"
 services:
   postgres:
     image: postgres:16
+    ports: ["5433:5432"]               # avoids clashing with local Postgres
     environment:
-      POSTGRES_USER: bizflex
-      POSTGRES_PASSWORD: bizflex
-      POSTGRES_DB: bizflex
-    ports: ["5433:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    depends_on: [postgres]
+    ports: ["8080:8080"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak_import:/opt/keycloak/data/import
+    command: ["start-dev", "--import-realm"]          # <--- use native importer
 
   redis:
     image: redis:7
     ports: ["6379:6379"]
-
-  keycloak:
-    image: quay.io/keycloak/keycloak:26.0
-    command: ["start-dev", "--http-port=8080"]   # <-- dev mode
-    environment:
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/bizflex
-      KC_DB_USERNAME: bizflex
-      KC_DB_PASSWORD: bizflex
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-    ports: ["8080:8080"]
-    depends_on:
-      - postgres
 
   mailhog:
     image: mailhog/mailhog

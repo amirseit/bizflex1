@@ -1,0 +1,88 @@
+# realm: bizflex-dev
+# enabled: true
+
+# roles:
+#   realm:
+#     - name: Owner
+#     - name: Manager
+#     - name: Sales
+#     - name: Warehouse
+#     - name: Accountant
+#     - name: Auditor
+
+# clients:
+#   - clientId: backend
+#     name: backend
+#     protocol: openid-connect
+#     publicClient: false
+#     serviceAccountsEnabled: false
+#     standardFlowEnabled: true
+#     directAccessGrantsEnabled: true
+#     attributes:
+#       "post.logout.redirect.uris": "+"
+#     defaultClientScopes: ["profile","email","roles","web-origins"]
+#     optionalClientScopes: []
+#     # Add audience mapper so tokens include "backend"
+#     protocolMappers:
+#       - name: aud-backend
+#         protocol: openid-connect
+#         protocolMapper: oidc-audience-mapper
+#         consentRequired: false
+#         config:
+#           included.client.audience: backend
+#           id.token.claim: "true"
+#           access.token.claim: "true"
+
+#   - clientId: frontend
+#     name: frontend
+#     protocol: openid-connect
+#     publicClient: true
+#     standardFlowEnabled: true
+#     redirectUris:
+#       - "http://localhost:5173/*"
+#     webOrigins:
+#       - "http://localhost:5173"
+
+# # Map user attribute tenant_id into tokens
+# components:
+#   org.keycloak.keys.KeyProvider: [] # keep default keys
+#   # no special components needed
+
+# # Make a client scope + mapper for tenant_id and set it default
+# clientScopes:
+#   - name: tenant
+#     protocol: openid-connect
+#     protocolMappers:
+#       - name: tenant_id
+#         protocol: openid-connect
+#         protocolMapper: oidc-usermodel-attribute-mapper
+#         consentRequired: false
+#         config:
+#           user.attribute: tenant_id
+#           claim.name: tenant_id
+#           id.token.claim: "true"
+#           access.token.claim: "true"
+#           jsonType.label: String
+
+# defaultDefaultClientScopes:
+#   - tenant
+
+# users:
+#   - username: alice
+#     enabled: true
+#     email: alice@demo.local
+#     credentials:
+#       - type: password
+#         value: Passw0rd!
+#         temporary: false
+#     attributes:
+#       tenant_id:
+#         - "11111111-1111-1111-1111-111111111111"
+#     realmRoles:
+#       - Owner
+
+
+
+
+
+# CONFIG WORKS MUCH BETTER RIGHT NOW, MAYBE USE THIS LATER WHEN NEEDED FOR PROD, FOR NOW CONFIG IS GOOD
